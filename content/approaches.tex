@@ -1,0 +1,353 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Approach}
+\label{sec:approach}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This section first reviews organizational frameworks from existing agent-based system meta-models. 
+Building on these concepts, we propose Role Miner and detail its procedure for identifying roles and groups from event logs.
+Finally, we propose Role Simulator that uses these roles and groups to generate synthetic logs.
+
+\subsection{Agents, Roles, and Groups}
+\label{sec:MAS:framework}
+\begin{table}[t]
+\vspace{-4mm}
+    \centering
+    \vspace{1mm}
+    \renewcommand{\arraystretch}{1.2}
+    \caption{Overview of major organizational framworks in agent-based systems; ``\ding{51}'' -- supported; ``\ding{109}'' -- not specified; ``n--to--m'' -- a many-to-many relationship.}
+    \begin{tabularx}{\textwidth}{l *{3}{>{\centering\arraybackslash}X} *{3}{>{\centering\arraybackslash}X}}
+    \hline
+    \multirow{2}{*}{\textbf{Framework}} & \multicolumn{3}{c}{\textbf{Entity Relationships}} & \multicolumn{3}{c}{\textbf{Role Specifications}} \\\cmidrule(lr){2-4} \cmidrule(lr){5-7} & \textbf{Agent -- Role} & \textbf{Agent -- Group} &  \textbf{Role -- Group} & \textbf{Within group} & \textbf{Role behavior} & \textbf{Role interaction} \\
+    \hline
+    AALAADIN~\cite{FerberG98}           & n--to--m    & n--to--m    & n--to--m    & \ding{51}    & \ding{51}    & \ding{51}\\
+    Gaia~\cite{WooldridgeJK00}          & n--to--m    & \ding{109}  & \ding{109}  & \ding{109}   & \ding{51}    & \ding{51}\\
+    MOISE~\cite{HannounBSS00}           & n--to--m    & n--to--m    & n--to--m    & \ding{51}    & \ding{51}    & \ding{51}\\
+    AGR~\cite{FerberGM03}               & n--to--m    & n--to--m    & n--to--m    & \ding{51}    & \ding{51}    & \ding{51}\\
+    Framework by Boella et al.~\cite{BoellaT07}      & n--to--m    & \ding{109}  & n--to--m    & \ding{51}    & \ding{51}    & \ding{51}\\
+    ASED~\cite{ShenPLK24}               & n--to--m    & n--to--m    & n--to--m    & \ding{51}    & \ding{109}   & \ding{51}\\
+    \hline
+    \end{tabularx}
+    \label{tab:org:frame}
+    \vspace{-3mm}
+\end{table}
+Six studies propose frameworks for MASs, all of which incorporate the concept of roles and specify their functions within the organization.
+AALAADIN is an MAS meta-model that can be applied to construct organizations with hierarchical structures~\cite{FerberG98}.
+Gaia is a methodology for designing MAS that addresses both macro-level (societal) and micro-level (agent) aspects of the system~\cite{WooldridgeJK00}.
+MOISE is a meta-model that has gained some traction in agent-oriented programming~\cite{HannounBSS00,boissier2013multi}. 
+AGR is an MAS meta-model that addresses the limitations of MAS frameworks in software systems~\cite{FerberGM03}.
+Boella et al. formalize roles from an ontological perspective, defining role interactions and specifying them within group contexts~\cite{BoellaT07}.
+Finally, ASED~\cite{ShenPLK24} is the only meta-model that integrates both MAS organizational structures and business processes. 
+
+\Cref{tab:org:frame} summarizes the key aspects extracted from agent-based system meta-models into two components.
+The first component concerns entity relationships, which describe how agents, roles, and groups are related.
+Most meta-models adopt a many-to-many relationship for these entity pairs,
+i.e., a many-to-many agent--role relationship indicates that an agent may play multiple roles and that a role may be played by multiple agents. 
+Exceptions include Gaia and the framework by Boella et al.~\cite{BoellaT07}, which focus on role-related relationships without specifying agent--group interactions.
+The second component concerns role specifications, which consist of three aspects.
+\emph{Within group} indicates whether a role must be defined in the context of a group.
+All frameworks support this except Gaia, which focuses on role interactions.
+\emph{Role behavior} indicates whether an agent's behavior is governed by the constraints and preferences associated with its role.
+All frameworks support this except ASED, which emphasizes the integrated participation of agents, roles, and groups as a collaborative \emph{roleplay} in performing activities.
+\emph{Role interaction} indicates whether roles can interact, e.g., perform task handovers. 
+All reviewed frameworks support this aspect.
+These observations reveal six common conceptual aspects, forming the basis of our Role Miner technique with the following assumptions:
+
+\smallskip
+
+\noindent
+1. ~One agent can perform multiple roles; one role can be assigned to multiple agents.\\
+\noindent
+2. ~One agent can participate in multiple groups; one group can include multiple agents.\\
+\noindent
+3. ~One role can appear in multiple groups; one group can include multiple roles.\\
+\noindent
+4. ~The role of an agent must be defined within the group in which the agent participates.\\
+\noindent
+5. ~Within a group, an agent's behavior is determined by its role.\\
+\noindent
+6. ~Roles can interact through handover tasks within a group.
+
+\smallskip
+
+\noindent
+In addition, we adopt the following assumptions:
+
+\smallskip
+
+\noindent
+7. ~One group can trigger multiple traces; one trace is triggered by exactly one group.\\
+\noindent
+8. ~One agent cannot play two different roles within the same group.\\
+\noindent
+9. ~Groups that share the same set of roles belong to the same group type.
+
+\smallskip
+
+\noindent
+Regarding the group--trace relationship, each group is responsible for achieving its business objective, with agents in the group executing entire traces to fulfill it.
+Within a group, each agent assumes a fixed role to ensure consistent responsibilities. 
+Group types are defined by role composition: groups with identical roles are assumed to pursue similar objectives and are clustered under the same type.
+We note that the last three assumptions are not intended as universal properties of roles; rather, they provide structural constraints that facilitate the design of Role Miner.
+
+\subsection{Role Miner}
+\label{sec:RM}
+
+The Role Miner operates in four steps, which we illustrate using a sample event log as input.
+The log consists of four traces and involves four activities and seven agents, denoted as $L = \{C_1, C_2, C_3, C_4\}$.
+Each trace comprises an ordered sequence of events, where each event is characterized by an event identifier, case identifier, activity, timestamp, and agent instance.
+Since the ordering of events within each trace is determined by timestamps, we present only the activity $T$ and the agent instance $Ag$ for each event for clarity:
+$C_1 = \langle (Ag_1, T_1),(Ag_2, T_2),(Ag_3, T_3) \rangle$; 
+$C_2 = \langle (Ag_2, T_3),(Ag_1, T_1),(Ag_3, T_2) \rangle$;
+$C_3 = \langle (Ag_1, T_1),(Ag_4, T_4),(Ag_5, T_4) \rangle$;
+$C_4 = \langle (Ag_3, T_1),(Ag_6, T_4),(Ag_7, T_4) \rangle$.
+
+\begin{table}[t]
+    \vspace{-4mm}
+    \centering
+    \caption{Agent activity matrices across three groups.}
+    \label{tab:act:max:1}
+    % Subtable 1
+    \begin{subtable}[t]{0.32\textwidth}
+        \vspace{-1mm}
+        \centering
+        \caption{Group $G_1$}
+        \begin{tabular}{|l|cccc|}
+        \hline
+               & $T_1$ & $T_2$ & $T_3$ & $T_4$ \\
+        \hline
+        $Ag_1$ & 2     & 0     & 0     & 0     \\
+        $Ag_2$ & 0     & 1     & 1     & 0     \\
+        $Ag_3$ & 0     & 1     & 1     & 0     \\
+        \hline
+        \end{tabular}
+    \end{subtable}%
+    \hfill
+    % Subtable 2
+    \begin{subtable}[t]{0.32\textwidth}
+        \vspace{-1mm}
+        \centering
+        \caption{Group $G_2$}
+        \begin{tabular}{|l|cccc|}
+        \hline
+               & $T_1$ & $T_2$ & $T_3$ & $T_4$ \\
+        \hline
+        $Ag_1$ & 1     & 0     & 0     & 0     \\
+        $Ag_4$ & 0     & 0     & 0     & 1     \\
+        $Ag_5$ & 0     & 0     & 0     & 1     \\
+        \hline
+        \end{tabular}
+    \end{subtable}%
+    \hfill
+    % Subtable 3
+    \begin{subtable}[t]{0.32\textwidth}
+        \vspace{-1mm}
+        \centering
+        \caption{Group $G_3$}
+        \begin{tabular}{|l|cccc|}
+        \hline
+               & $T_1$ & $T_2$ & $T_3$ & $T_4$ \\
+        \hline
+        $Ag_3$ & 1     & 0     & 0     & 0     \\
+        $Ag_6$ & 0     & 0     & 0     & 1     \\
+        $Ag_7$ & 0     & 0     & 0     & 1     \\
+        \hline
+        \end{tabular}
+    \end{subtable}
+    \vspace{-4mm}
+\end{table}
+
+\smallskip
+\noindent
+\textbf{Step 1 -- clustering agents into groups.}
+We begin by identifying, for each trace, the set of agents involved in generating it. 
+For example, the agent set generating trace $C_1$ is $\{Ag_1, Ag_2, Ag_3\}$.
+We then collect the agent sets for all traces and count the number of traces generated by each agent set.
+For the log $L$, the result is $L_f = \{\{Ag_1, Ag_2, Ag_3\}^2, \\ \{Ag_1, Ag_4, Ag_5\}^1, \{Ag_3, Ag_6, Ag_7\}^1\}$, where the superscript denotes the number of traces generated by each agent set.
+Next, we apply a threshold $t_1 \in [0, 1]$, representing the minimum percentage of traces in which a group must appear, and remove all groups whose frequencies fall below $t_1 \times |L|$. 
+This step allows us to retain only those groups that occur sufficiently often to reflect stable organizational patterns.
+For instance, with $t_1 = 0.2$, the minimum required frequency is $4 \times 0.2=0.8$; thus, none of the groups in $L_f$ are removed.
+If users aim to capture all group information, they can set $t_1 = 0$, which retains every group in the log.
+Even under this setting, the number of resulting group types does not necessarily increase, suggesting that the overall framework does not grow in complexity.
+After applying the threshold, the group--trace associations are as follows: $G_1 = \{Ag_1, Ag_2, Ag_3\}$ executing $\{C_1, C_2\}$;
+$G_2 = \{Ag_1, Ag_4, Ag_5\}$ executing $\{C_3\}$, 
+and $G_3 = \{Ag_3, Ag_6, Ag_7\}$ executing $\{C_4\}$.
+
+\smallskip
+\noindent
+\textbf{Step 2 -- mining roles within each group.}
+In this step, we focus on mining roles within each group based on the similarity of activity preferences among agents.
+The identified roles are strictly defined at the group level.
+To perform clustering, we adopt the Activity Matrix approach~\cite{Song2008}.
+For each group, we first construct an activity matrix, where the rows correspond to agents in the group and the columns correspond to all activities observed across the entire log.
+\Cref{tab:act:max:1} shows the activity matrices for the three groups.
+Each cell in the matrix records the frequency with which a given agent triggers a particular activity across all traces executed by the corresponding group.
+For instance, agent $Ag_1$ performs activity $T_1$ twice across the two traces of $G_1$, yielding $(Ag_1, T_1) = 2$ in the matrix for $G_1$.
+Next, we compute the Pearson correlation coefficient for each pair of agents within the matrix.
+A higher correlation indicates greater similarity in activity behavior.
+To ensure meaningful clustering, a threshold $t_2 \in [0, 1]$ is applied to filter out agents whose correlation falls below the minimum acceptable level.
+For example, the correlation between $\vec{Ag_{2}}=[0,1,1,0]$ and $\vec{Ag_{3}}=[0,1,1,0]$ is 1; if we set $t_2 = 0.9$, these agents are clustered in the same role.
+Conversely, $Ag_1$ shows low correlation with $Ag_2$ and $Ag_3$, forming a distinct role.
+Finally, we construct a correlation graph in which agents are represented as nodes, and edges connect pairs of agents whose correlation exceeds the threshold $t_2$. 
+Each connected agent component in this graph corresponds to a distinct role.
+The resulting roles are:
+for $G_1$, $\{Ag_1\}$ plays role $G_1|R_1$, and $\{Ag_2, Ag_3\}$ plays $G_1|R_2$;
+for $G_2$, $\{Ag_1\}$ plays role $G_2|R_1$, and $\{Ag_4, Ag_5\}$ plays $G_2|R_2$;
+for $G_1$, $\{Ag_3\}$ plays role $G_3|R_1$, and $\{Ag_6, Ag_7\}$ plays $G_3|R_2$.
+Note that roles are group-specific, i.e., $G_1|R_1$ and $G_2|R_1$ are distinct roles because they are defined within different group contexts.
+
+\smallskip
+\noindent
+\textbf{Step 3 -- clustering roles at log level.}
+\begin{table}[t]
+	\vspace{-4mm}
+    \centering
+    \begin{minipage}{0.53\textwidth}
+        \centering
+        \caption{Activity matrix for group-level roles.}
+				\vspace{1mm}
+        \label{tab:group:level:AM}
+        \begin{tabular}{|l|cccc|}
+            \hline
+                      & $T_1$ & $T_2$ & $T_3$ & $T_4$\\
+            \hline
+            $G_1|R_1$ & 2     & 0     & 0     & 0    \\
+            $G_1|R_2$ & 0     & 2     & 2     & 0    \\
+            $G_2|R_1$ & 1     & 0     & 0     & 0    \\
+            $G_2|R_2$ & 0     & 0     & 0     & 2    \\
+            $G_3|R_1$ & 1     & 0     & 0     & 0    \\
+            $G_3|R_2$ & 0     & 0     & 0     & 2    \\
+            \hline
+        \end{tabular}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.46\textwidth}
+        \centering
+        \caption{Final Role Miner output.}
+				\vspace{1mm}
+        \label{tab:RM:output}
+        \begin{tabular}{|c|c|c|c|}
+            \hline
+            \textbf{Group type} & \textbf{Group} & \textbf{Role}  & \textbf{Agent}\\
+            \hline
+            $GT_1$              & $G_1$          & $R_1$          & $Ag_1$        \\
+            $GT_1$              & $G_1$          & $R_2$          & $Ag_2 \& Ag_3$\\
+            $GT_2$              & $G_2$          & $R_1$          & $Ag_1$        \\
+            $GT_2$              & $G_2$          & $R_3$          & $Ag_4 \& Ag_5$\\
+            $GT_2$              & $G_3$          & $R_1$          & $Ag_3$        \\
+            $GT_2$              & $G_3$          & $R_3$          & $Ag_6 \& Ag_7$\\
+            \hline
+        \end{tabular}
+    \end{minipage}
+    \vspace{-4mm}
+\end{table}
+In this step, we cluster the group-level roles obtained in \emph{Step 2} into log-level roles using the Activity Matrix approach~\cite{Song2008}.
+We begin by constructing an activity matrix in which each row corresponds to a group-level role, and the columns represent all activities.
+Each cell records the total frequency with which the agents assigned to a given role trigger a particular activity across all traces executed by the corresponding group.
+\Cref{tab:group:level:AM} shows the resulting matrix for the six group-level roles. 
+For instance, role $G_1|R_2$ triggers $T_2$ twice because agents $Ag_2$ and $Ag_3$ both play this role and each triggers $T_2$ once.
+Next, we compute the correlation for every pair of group-level roles.
+A threshold $t_3 \in [0, 1]$ is then applied to construct a correlation graph in which nodes represent group-level roles and edges connect pairs whose correlation exceeds $t_3$.
+Each connected component of this graph corresponds to a distinct log-level role.
+With $t_3 = 0.9$, the resulting log-level roles are $R_1 = \{G_1|R_1, G_2|R_1, G_3|R_1\}$,
+$R_2 = \{G_1|R_2\}$, and $R_3 = \{G_2|R_2, G_3|R_2\}$.
+These log-level roles represent behavioral patterns that hold across groups and thus can be interpreted as organizational-level roles.
+
+\smallskip
+\noindent
+\textbf{Step 4 -- identifying group types.}
+Finally, we identify group types by analyzing the log-level roles present in each group.
+The underlying assumption is that groups involving similar sets of organizational-level roles pursue similar business objectives and thus belong to the same group type.
+For each group, we first derive the set of log-level roles performed by its agents.
+Groups with identical role sets are then clustered into the same group type,
+e.g., both $G_2$ and $G_3$ have the role set $\{R_1, R_3\}$ and are thus assigned to the same group type.
+In contrast, $G_1$ has the role set $\{R_1, R_2\}$, which differs from that of $G_2$ and $G_3$, and therefore forms a separate group type.
+\Cref{tab:RM:output} shows the resulting organizational framework produced by Role Miner.
+The framework captures the flexibility of agent behavior within the organization, e.g., agent $Ag_3$ plays role $R_2$ in $G_1$ but plays role $R_1$ in $G_3$.
+Moreover, for every event in the log, we can assign its role unambiguously by considering the performing agent and the group responsible for the corresponding trace.
+This yields an enriched event log annotated with group types, groups, and roles, which can subsequently serve as input for downstream agent-system mining techniques.
+
+
+\subsection{Role Simulator}
+\begin{figure}[t]
+\vspace{-2mm}
+    \centering
+    \includegraphics[width=1.0\textwidth]{RS\_step\_v3.pdf}
+    \caption{Role Simulator procedure.}
+    \label{fig:roleSimulator}
+    \vspace{-5mm}
+\end{figure}
+
+Role Simulator is operated on an enriched event log that extends the conventional log with additional organizational attributes, including agent, role, group, and group type.
+For illustration, we use the sample log produced by Role Miner as input to demonstrate each step of Role Simulator.
+An additional parameter required by the simulator is the number of cases to generate.
+\Cref{fig:roleSimulator} presents an overview of the procedure, which consists of a discovery phase that extracts organizational and behavioral knowledge from the input log, 
+followed by a simulation phase that generates synthetic logs using this knowledge.
+In the following paragraphs, we describe these three simulation steps and explain how the corresponding knowledge is discovered and applied.
+
+\smallskip
+\noindent
+\textbf{Step 1 -- role-activity sequence generation.}
+When a new case is initiated, we first generate its sequence of role-activity pairs, where each pair corresponds to an event.
+To enable this generation, two types of information must be extracted from the log.
+First, we compute frequency distributions of group types.
+This yields the probability that a case is executed by each group type, denoted as $P(GT_i|C)$, 
+e.g., in the sample log, two out of four cases are executed by $GT_2$, then $P(GT_2|C) = \nicefrac{2}{4}$.
+Second, for each group type, we derive the conditional probabilities of the next role-activity pair given a preceding sequence.
+To do this, we collect all cases associated with a particular group type and extract their sequences of role-activity pairs.
+From these sequences, we compile frequency counts for all prefixes of any length, and then compute the probability of each possible next pair.
+Start $(S)$ and end $(E)$ markers are also included in the probability calculation.
+For example, two cases from $GT_1$ with roles-activity pairs are $C_1 = \langle (R_1,T_1), (R_2,T_2), (R_2,T_3) \rangle$ and $C_2 = \langle (R_2,T_3), (R_1,T_1), (R_2,T_2) \rangle$.
+If the preceding sequence is $\langle (R_2,T_2) \rangle$, the next element is $(R_2,T_3)$ once, and end $(E)$ once;
+thus, $P((R_2,T_3)|\langle (R_2,T_2) \rangle, GT_1) = \nicefrac{1}{2}$, and $P(E|\langle (R_2,T_2) \rangle, GT_1) = \nicefrac{1}{2}$.
+Longer preceding sequences are handled similarly, i.e., $P((R_2,T_3)|\langle (R_1,T_1),(R_2,T_2) \rangle, GT_1) = 1$.
+During simulation, when a new case $C_j$ arrives, we first assign it to a group type according to $P(GT_i|C_j)$.
+Given the assigned group type $GT_j$, the first role-activity pair is sampled from $P((R_i, T_i)|\langle S \rangle, GT_j)$.
+Suppose the sampled pair is $(R_j, T_j)$, the next pair is predicted using $P((R_i, T_i)|\langle S, (R_j, T_j) \rangle, GT_j)$.
+If no probability is defined for a particular preceding sequence, we iteratively shorten the sequence (removing the earliest element each time) until a valid probability distribution is obtained.
+Finally, when the end symbol $E$ is generated, the sequence terminates.
+Its assigned group type and the resulting role-activity sequence is then used in the subsequent steps of the simulation.
+
+\smallskip
+\noindent
+\textbf{Step 2 -- agent assignment.}
+Once the role–activity sequence for a case is generated, the next step is to assign an agent to each event.
+This requires extracting two types of information from the log.
+First, we compute the frequency distribution of groups within each group type.
+For a given group type $GT_i$, we compute the proportion of cases executed by each group belonging to that type.
+E.g., under $GT_2$, groups $G_2$ and $G_3$ each execute one case; thus $P(G_2|GT_2) = P(G_3|GT_2) = \nicefrac{1}{2}$.
+Second, for each group, we derive the conditional probabilities of the next agent-activity pair given a preceding sequence.
+To do this, we collect all cases associated with a given group and extract their sequences of agent-activity pairs.
+For every preceding sequence (including the Start symbol $S$), we count the occurrences of all possible next agent-activity pairs and compute their proportions.
+E.g., in group $G_1$, considering the prefix $\langle (Ag_1, T_1) \rangle$, the next agent-activity pair occurs once as $(Ag_2, T_2)$ and once as $(Ag_3, T_2)$;
+thus, $P((Ag_2,T_2)|\langle (Ag_1,T_1) \rangle, G_1) = \nicefrac{1}{2}$.
+Longer preceding sequences are handled similarly.
+% To assign an agent, we condition not only on the preceding agent-activity sequence but also on the next role-activity pair;
+To assign an agent, we condition both the preceding agent-activity sequence and the next role-activity pair;
+e.g., given prefix $\langle (Ag_1,T_1) \rangle$ in group $G_1$ and the next role-activity pair $(R_2, T_2)$, the probability is
+$P(Ag_j|\langle (Ag_1,T_1) \rangle, G_1, R_2, T_2) = \nicefrac{P((Ag_j,T_2)|\langle (Ag_1,T_1) \rangle, G_1)}{\sum_{Ag_i \in R_2} P((Ag_i,T_2)|\langle (Ag_1,T_1) \rangle, G_1)}$
+for assigning agent $Ag_j$.
+This normalizes the likelihoods of all agents capable of performing role $R_2$ and triggers $T_2$, ensuring that the assigned agent is consistent with the required role.
+During the agent assignment, we first assign the case to a group $G_j$ according to the distribution $P(G_i|GT_j)$ of its assigned group type $GT_j$.
+If the first role-activity pair of the case is $(R_j, T_j)$, the agent for the first event is sampled from $P(Ag_i|\langle S \rangle, G_j, R_j, T_j)$.
+If this yields $Ag_j$, and the next role-activity pair is $(R_k, T_k)$, the agent for the next event is sampled from $P(Ag_i|\langle S, (Ag_j, T_k) \rangle, G_j, R_k, T_k)$.
+This process continues until all events in the sequence have been assigned an agent.
+
+
+\smallskip
+\noindent
+\textbf{Step 3 -- timestamp generation.}
+Once agents have been assigned to all events, the final step is to predict start and end timestamps for every event.
+To achieve this, three types of temporal knowledge are discovered from the input log.
+First, we extract the case-initiation duration distribution, obtained from the inter-arrival times between consecutive case start timestamps.
+Outliers are removed, and a probabilistic model (i.e., the gamma distribution) is fitted to the cleaned durations.
+This distribution is then used to predict the arrival time of each new case, thereby determining its start timestamp.
+Second, we discover agent availability patterns, which capture the working-time intervals during which agent perform activities.
+This knowledge is extracted at the log level, because agent availability is considered an organizational characteristic rather than a role- or group-specific one.
+For each agent, event timestamps are aggregated by week to identify time intervals containing at least one event execution.
+Intervals with observed executions are labeled as active, while intervals without executions are considered inactive.
+During simulation, if an activity is scheduled to start while its assigned agent is inactive, its execution is postponed until the next available interval.
+Third, we learn the agent-specific activity duration distributions. 
+For each agent--activity pair, we compute the observed durations (end time minus start time) and fit a probability distribution to these durations. 
+Once the start time of an activity is determined, a sampled duration from this distribution is added to estimate the corresponding end time.
+After assigning timestamps to all events, the complete synthetic log is generated.

@@ -1,0 +1,49 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Related Work}
+\label{sec:related:work}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This section reviews the foundational ontology of roles, role mining and organizational mining techniques, and automated business process simulation (BPS) approaches.
+
+Masolo et al. provide an ontological characterization of social roles, highlighting key features such as their dynamic nature:
+a single entity can play multiple roles simultaneously~\cite{MasoloVBCFGG04}.
+Roles are also defined relative to multiple types of contexts, reflecting their contextual dependence~\cite{MasoloVBCFGG04}.
+Another work further emphasizes the relational aspect of roles, conceptualizing them as relations among multiple properties~\cite{masolo2005relational}.
+Guizzardi further formalizes the role concept using the Unified Foundational Ontology, 
+proposing a grounded interpretation that reconciles competing views on role modeling~\cite{Guizzardi05}.
+
+Beyond the ontological perspective, roles have been studied in several application domains, with particular focus on BPM.
+Role-Based Access Control (RBAC) is one of the most widely adopted models for implementing advanced access control across diverse organizations~\cite{SandhuCFY96}.
+In RBAC, roles serve as an intermediary between users and accessible resources.
+Building on the RBAC framework, role mining techniques have been developed to automatically infer roles from existing user-permission assignments~\cite{EneHMRST08}.
+Leitner et al. further demonstrate how role mining techniques can be applied to event logs to derive role models~\cite{LeitnerBSRS12}.
+Within BPM, organizational mining~\cite{Song2008} has emerged as a subfield of process mining that focuses on the discovery of organizational structures, roles, and social networks from event data.
+Comprehensive Workflow Mining~\cite{Rembert2006} and Activity Matrix~\cite{Song2008} are representative techniques that cluster agent instances into roles based on their activity preferences.
+More recently, the OrdinoR technique proposed mapping agent clusters into roles by jointly capturing similarities across multiple event attributes, including case identifiers, activities, and timestamps~\cite{Yang2022}.
+Additionally, Tour et al. proposed an agent type identification technique as part of Agent Miner, which grouped agents based on the similarity of their behavioral models~\cite{Tour2023}.
+
+Role mining techniques based on the RBAC framework can infer roles from event data, allowing agents to hold multiple roles, which provides flexibility.
+However, a key limitation is that it does not specify the conditions under which an agent plays a particular role.
+As a result, these techniques cannot be directly applied to ASM, where precise knowledge of agent-role assignment in context is required to construct accurate models.
+The same limitation applies to OrdinoR~\cite{Yang2022}.
+Other organizational mining techniques~\cite{Rembert2006, Song2008} can be applied to organize agents for ASM because they provide precise agent-role assignments.
+Other techniques, such as social network analysis~\cite{AalstRS05} and behavior-based role mining by Jin et al.~\cite{JinWW07}, 
+offer mechanisms to group agents based on interaction patterns or behavioral similarity.
+However, they enforce a many-to-one agent-role assignment, where each agent is limited to a single role throughout the process.
+This rigid structure lacks flexibility and fails to capture the contextual variation in agent behavior.
+Additionally, Sch\"onig et al. propose a framework for mining organizational perspective rules that requires pre-existing role and group information,
+limiting its applicability to conventional event logs~\cite{SchonigCJM16}.
+
+Automated BPS has been addressed using a variety of approaches.
+Early work by Khodyrev et al. employs Petri net process models with execution-time analysis without considering resources for simulation~\cite{KhodyrevP14},
+while Rozinat et al. use the colored Petri net models combined with discovered resource type behaviors and decision point analysis~\cite{RozinatMSA09}.
+More recent techniques, such as Simod, generate process models using hyperparameter tuning, and construct resource pools by grouping resources with similar behaviors for simulation~\cite{CamargoDG20}.
+DSIM combines stochastic process models for activity execution with deep learning-based timestamp prediction, while assigning agents based on their activity execution profiles~\cite{CamargoDR22}.
+Finally, Agent Simulator introduces an agent-based simulation framework that extracts agent behaviors from historical logs,
+enabling agent-specific decision-making and interactions~\cite{AgentSimulator2024}.
+
+Overall, existing role mining techniques provide neither precise agent-role assignments nor flexible many-to-many agent-role assignments.
+Similarly, current BPS techniques do not consider agent roles within groups.
+These limitations motivate the development of a novel role mining technique that captures roles within group contexts, 
+along with an agent-based process simulation technique using these contexts.

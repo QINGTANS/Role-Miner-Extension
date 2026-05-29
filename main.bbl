@@ -1,0 +1,174 @@
+\begin{thebibliography}{31}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi:\discretionary{}{}{}#1}\else
+  \providecommand{\doi}{doi:\discretionary{}{}{}\begingroup
+  \urlstyle{rm}\Url}\fi
+
+\bibitem[{van~der Aalst(2016)}]{Aalst2016}
+van~der Aalst, W.M.P.: Process Mining---Data Science in Action. 2nd edn. (2016)
+
+\bibitem[{van~der Aalst et~al.(2005)van~der Aalst, Reijers, and
+  Song}]{AalstRS05}
+van~der Aalst, W.M.P., Reijers, H.A., Song, M.: Discovering {S}ocial {N}etworks
+  from {E}vent {L}ogs. Comput. Support. Cooperative Work. \textbf{14}, 549--593
+  (2005)
+
+\bibitem[{Boella and van~der Torre(2007)}]{BoellaT07}
+Boella, G., van~der Torre, L.W.N.: The {O}ntological {P}roperties of {S}ocial
+  {R}oles in {M}ulti-agent {S}ystems: {D}efinitional {D}ependence, {P}owers and
+  {R}oles {P}laying {R}oles. Artif. Intell. Law \textbf{15}, 201--221 (2007)
+
+\bibitem[{Boissier et~al.(2013)Boissier, Bordini, H{\"u}bner, Ricci, and
+  Santi}]{boissier2013multi}
+Boissier, O., Bordini, R.H., H{\"u}bner, J.F., Ricci, A., Santi, A.:
+  Multi-agent {O}riented {P}rogramming with {J}a{C}a{M}o. Science of Computer
+  Programming \textbf{78}, 747--761 (2013)
+
+\bibitem[{Camargo et~al.(2020)Camargo, Dumas, and Gonz{\'{a}}lez}]{CamargoDG20}
+Camargo, M., Dumas, M., Gonz{\'{a}}lez, O.: Automated {D}iscovery of {B}usiness
+  {P}rocess {S}imulation {M}odels from {E}vent {L}ogs. Decis. Support Syst.
+  \textbf{134}, 113284 (2020)
+
+\bibitem[{Camargo et~al.(2022)Camargo, Dumas, and Rojas}]{CamargoDR22}
+Camargo, M., Dumas, M., Rojas, O.G.: Learning {A}ccurate {B}usiness {P}rocess
+  {S}imulation {M}odels from {E}vent {L}ogs via {A}utomated {P}rocess
+  {D}iscovery and {D}eep {L}earning. In: CAiSE, pp. 55--71 (2022)
+
+\bibitem[{Chapela{-}Campa et~al.(2023)Chapela{-}Campa, Benchekroun, Baron,
+  Dumas, Krass, and Senderovich}]{chapela2023}
+Chapela{-}Campa, D., Benchekroun, I., Baron, O., Dumas, M., Krass, D.,
+  Senderovich, A.: Can {I} {T}rust {M}y {S}imulation {M}odel? {M}easuring the
+  {Q}uality of {B}usiness {P}rocess {S}imulation {M}odels. In: {BPM}, pp.
+  20--37 (2023)
+
+\bibitem[{Ene et~al.(2008)Ene, Horne, Milosavljevic, Rao, Schreiber, and
+  Tarjan}]{EneHMRST08}
+Ene, A., Horne, W.G., Milosavljevic, N., Rao, P., Schreiber, R., Tarjan, R.E.:
+  Fast {E}xact and {H}euristic {M}ethods for {R}ole {M}inimization {P}roblems.
+  In: {SACMAT}, pp. 1--10 (2008)
+
+\bibitem[{Ferber and Gutknecht(1998)}]{FerberG98}
+Ferber, J., Gutknecht, O.: A {M}eta-model for the {A}nalysis and {D}esign of
+  {O}rganizations in {M}ulti-agent systems. In: {ICMAS}, pp. 128--135 (1998)
+
+\bibitem[{Ferber et~al.(2003)Ferber, Gutknecht, and Michel}]{FerberGM03}
+Ferber, J., Gutknecht, O., Michel, F.: {F}rom {A}gents to {O}rganizations: {A}n
+  {O}rganizational {V}iew of {M}ulti-agent {S}ystems. In: {AOSE}, pp. 214--230
+  (2003)
+
+\bibitem[{Guizzardi(2005)}]{Guizzardi05}
+Guizzardi, G.: Agent {R}oles, {Q}ua {I}ndividuals and the {C}ounting {P}roblem.
+  In: {SELMAS} {(LNCS)}, pp. 143--160 (2005)
+
+\bibitem[{Hannoun et~al.(2000)Hannoun, Boissier, Sichman, and
+  Sayettat}]{HannounBSS00}
+Hannoun, M., Boissier, O., Sichman, J.S., Sayettat, C.: {MOISE:} {A}n
+  {O}rganizational {M}odel for {M}ulti-agent {S}ystems. In: {IBERAMIA-SBIA},
+  pp. 156--165 (2000)
+
+\bibitem[{Jin et~al.(2007)Jin, Wang, and Wen}]{JinWW07}
+Jin, T., Wang, J., Wen, L.: Organizational {M}odeling from {E}vent {L}ogs. In:
+  {GCC}, pp. 670--675 (2007)
+
+\bibitem[{Khodyrev and Popova(2014)}]{KhodyrevP14}
+Khodyrev, I., Popova, S.: Discrete {M}odeling and {S}imulation of {B}usiness
+  {P}rocesses {U}sing {E}vent {L}ogs. In: {ICCS}, pp. 322--331 (2014)
+
+\bibitem[{Kirchdorfer et~al.(2025)Kirchdorfer, Bl{\"u}mel, Kampik, van~der Aa,
+  and Stuckenschmidt}]{AgentSimulator2024}
+Kirchdorfer, L., Bl{\"u}mel, R., Kampik, T., van~der Aa, H., Stuckenschmidt,
+  H.: Discovering {M}ulti-agent {S}ystems for {R}esource-centric {B}usiness
+  {P}rocess {S}imulation. Process Science \textbf{2}, 4 (2025)
+
+\bibitem[{Leemans et~al.(2013)Leemans, Fahland, and van~der
+  Aalst}]{Leemans2013a}
+Leemans, S.J.J., Fahland, D., van~der Aalst, W.M.P.: Discovering
+  {B}lock-structured {P}rocess {M}odels from {E}vent {L}ogs {C}ontaining
+  {I}nfrequent {B}ehaviour. In: {BPM} Workshops, pp. 66--78 (2013)
+
+\bibitem[{Leitner et~al.(2012)Leitner, Baumgrass, Schefer{-}Wenzl,
+  Rinderle{-}Ma, and Strembeck}]{LeitnerBSRS12}
+Leitner, M., Baumgrass, A., Schefer{-}Wenzl, S., Rinderle{-}Ma, S., Strembeck,
+  M.: A {C}ase {S}tudy on the {S}uitability of {P}rocess {M}ining to {P}roduce
+  {C}urrent-state {RBAC} {M}odels. In: Business Process Management Workshops,
+  pp. 719--724 (2012)
+
+\bibitem[{L{\'{o}}pez{-}Pintado and Dumas(2022)}]{lopez2022}
+L{\'{o}}pez{-}Pintado, O., Dumas, M.: Business {P}rocess {S}imulation with
+  {D}ifferentiated {R}esources: {D}oes it {M}ake a {D}ifference? In: {BPM}, pp.
+  361--378 (2022)
+
+\bibitem[{Masolo et~al.(2005)Masolo, Guizzardi, Vieu, Bottazzi, Ferrario
+  et~al.}]{masolo2005relational}
+Masolo, C., Guizzardi, G., Vieu, L., Bottazzi, E., Ferrario, R., et~al.:
+  Relational {R}oles and {Q}ua-individuals. In: AAAI Fall Symposium on Roles,
+  an interdisciplinary perspective, pp. 103--112 (2005)
+
+\bibitem[{Masolo et~al.(2004)Masolo, Vieu, Bottazzi, Catenacci, Ferrario,
+  Gangemi, and Guarino}]{MasoloVBCFGG04}
+Masolo, C., Vieu, L., Bottazzi, E., Catenacci, C., Ferrario, R., Gangemi, A.,
+  Guarino, N.: Social {R}oles and their {D}escriptions. In: {KR}, pp. 267--277
+  (2004)
+
+\bibitem[{Rembert(2006)}]{Rembert2006}
+Rembert, A.J.: Comprehensive {W}orkflow {M}ining. In: {ACM} Southeast Regional
+  Conference, pp. 222--227 (2006)
+
+\bibitem[{Rozinat et~al.(2009)Rozinat, Mans, Song, and van~der
+  Aalst}]{RozinatMSA09}
+Rozinat, A., Mans, R.S., Song, M., van~der Aalst, W.M.P.: Discovering
+  {S}imulation {M}odels. Inf. Syst. \textbf{34}, 305--327 (2009)
+
+\bibitem[{Sandhu et~al.(1996)Sandhu, Coyne, Feinstein, and
+  Youman}]{SandhuCFY96}
+Sandhu, R.S., Coyne, E.J., Feinstein, H.L., Youman, C.E.: {R}ole-based {A}ccess
+  {C}ontrol {M}odels. Computer \textbf{29}, 38--47 (1996)
+
+\bibitem[{Sch{\"{o}}nig et~al.(2016)Sch{\"{o}}nig, Cabanillas, Jablonski, and
+  Mendling}]{SchonigCJM16}
+Sch{\"{o}}nig, S., Cabanillas, C., Jablonski, S., Mendling, J.: A {F}ramework
+  for {E}fficiently {M}ining the {O}rganisational {P}erspective of {B}usiness
+  {P}rocesses. Decis. Support Syst. \textbf{89}, 87--97 (2016)
+
+\bibitem[{Shen et~al.(2024)Shen, Polyvyanyy, Lipovetzky, and
+  Kampik}]{ShenPLK24}
+Shen, Q., Polyvyanyy, A., Lipovetzky, N., Kampik, T.: Agent {S}ystem {E}vent
+  {D}ata: {C}oncepts, {D}imensions, {A}pplications. In: {ER}, pp. 56--72 (2024)
+
+\bibitem[{Shen et~al.(2026)Shen, Polyvyanyy, Lipovetzky, and
+  Kampik}]{ShenPLK26}
+Shen, Q., Polyvyanyy, A., Lipovetzky, N., Kampik, T.: Applying {O}rganizational
+  {M}ining to {D}iscover {A}gent {S}ystems from {E}vent {D}ata. Inf. Syst.
+  \textbf{138}, 102669 (2026)
+
+\bibitem[{Song and van~der Aalst(2008)}]{Song2008}
+Song, M., van~der Aalst, W.M.P.: Towards {C}omprehensive {S}upport for
+  {O}rganizational {M}ining. Decis. Support Syst. \textbf{46}, 300--317 (2008)
+
+\bibitem[{Tour et~al.(2021)Tour, Polyvyanyy, and Kalenkova}]{Tour2021}
+Tour, A., Polyvyanyy, A., Kalenkova, A.A.: {A}gent {S}ystem {M}ining: {V}ision,
+  {B}enefits, and {C}hallenges. {IEEE} Access \textbf{9}, 99480--99494 (2021)
+
+\bibitem[{Tour et~al.(2023)Tour, Polyvyanyy, Kalenkova, and
+  Senderovich}]{Tour2023}
+Tour, A., Polyvyanyy, A., Kalenkova, A.A., Senderovich, A.: Agent {M}iner: {A}n
+  {A}lgorithm for {D}iscovering {A}gent {S}ystems from {E}vent {D}ata. In:
+  {BPM}, pp. 284--302 (2023)
+
+\bibitem[{Wooldridge et~al.(2000)Wooldridge, Jennings, and
+  Kinny}]{WooldridgeJK00}
+Wooldridge, M.J., Jennings, N.R., Kinny, D.: The {G}aia {M}ethodology for
+  {A}gent-oriented {A}nalysis and {D}esign. Auton. Agents Multi Agent Syst.
+  \textbf{3}, 285--312 (2000)
+
+\bibitem[{Yang et~al.(2022)Yang, Ouyang, van~der Aalst, ter Hofstede, and
+  Yu}]{Yang2022}
+Yang, J., Ouyang, C., van~der Aalst, W.M.P., ter Hofstede, A.H.M., Yu, Y.:
+  \emph{OrdinoR}: {A} {F}ramework for {D}iscovering, {E}valuating, and
+  {A}nalyzing {O}rganizational {M}odels {U}sing {E}vent {L}ogs. Decis. Support
+  Syst. \textbf{158}, 113771 (2022)
+
+\end{thebibliography}
